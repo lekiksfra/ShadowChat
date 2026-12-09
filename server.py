@@ -9,6 +9,7 @@ app = FastAPI()
 
 clients = set()
 INVITE_CODE = (os.getenv("INVITE_CODE") or "").strip()
+print("INVITE_CODE configuré :", bool(INVITE_CODE))
 
 @app.get("/")
 async def home():
