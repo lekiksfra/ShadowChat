@@ -8,12 +8,23 @@ from fastapi.responses import FileResponse
 app = FastAPI()
 
 clients = set()
+
 INVITE_CODE = (os.getenv("INVITE_CODE") or "").strip()
+ADMIN_CODE = (os.getenv("ADMIN_CODE") or "").strip()
+
 print("INVITE_CODE configuré :", bool(INVITE_CODE))
+print("ADMIN_CODE configuré :", bool(ADMIN_CODE))
+
 
 @app.get("/")
 async def home():
     return FileResponse(Path(__file__).parent / "index.html")
+
+
+@app.get("/shadow.png")
+async def favicon():
+    return FileResponse(Path(__file__).parent / "shadow.png")
+
 
 @app.websocket("/chat")
 async def chat(websocket: WebSocket):
@@ -39,8 +50,9 @@ async def chat(websocket: WebSocket):
             for client in clients.copy():
                 try:
                     await client.send_text(message)
-                except:
+                except Exception:
                     clients.discard(client)
 
     except (WebSocketDisconnect, json.JSONDecodeError):
         clients.discard(websocket)
+
