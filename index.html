@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHADOW</title>
+<link rel="icon" type="image/png" href="/shadow.png">
 
 <style>
 * { box-sizing: border-box; }
@@ -31,7 +32,7 @@ body {
     margin-bottom: 15px;
 }
 
-.login input {
+.login input, .admin-input {
     width: 280px;
     padding: 15px;
     background: #303030;
@@ -56,6 +57,7 @@ button {
 button:hover { background: #ddd; }
 
 .error { color: #ff7777; }
+.success { color: #8bd49b; }
 
 .app {
     display: none;
@@ -92,8 +94,16 @@ button:hover { background: #ddd; }
     overflow-y: auto;
 }
 
-.message { margin-bottom: 18px; overflow-wrap: anywhere; }
-.username { font-weight: bold; margin-bottom: 5px; }
+.message {
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.username {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
 .message-text { color: #ddd; }
 
 .input-area { padding: 20px; }
@@ -115,10 +125,6 @@ button:hover { background: #ddd; }
     padding: 0 20px 10px;
 }
 
-@media (max-width: 600px) {
-    .sidebar { width: 115px; padding: 15px 10px; }
-}
-
 .admin-button {
     width: 100%;
     margin-top: 15px;
@@ -127,23 +133,79 @@ button:hover { background: #ddd; }
     color: white;
     border: 1px solid #444;
     border-radius: 8px;
-    cursor: pointer;
 }
 
-.admin-button:hover {
-    background: #383838;
+.admin-button:hover { background: #383838; }
+
+.admin-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #202020;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+.admin-content {
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+.admin-content input {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    padding: 14px;
+    background: #303030;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 8px;
+}
+
+.admin-content button {
+    width: 100%;
+    margin: 6px 0;
+}
+
+.admin-card {
+    background: #292929;
+    border: 1px solid #404040;
+    border-radius: 9px;
+    padding: 15px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.admin-card button {
+    width: auto;
+    padding: 9px 15px;
+}
+
+.admin-section {
+    margin-top: 30px;
+    border-top: 1px solid #444;
+    padding-top: 15px;
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 115px;
+        padding: 15px 10px;
+    }
+
+    .admin-screen { padding: 15px; }
 }
 </style>
-<link rel="icon" type="image/png" href="/shadow.png">
 </head>
 
 <body>
 
+<!-- CONNEXION -->
 <div class="login" id="login">
     <div class="logo">shadow</div>
 
     <input id="pseudo" maxlength="20" placeholder="Choisis ton pseudo">
-
     <input id="inviteCode" type="password" placeholder="Code d'invitation">
 
     <button onclick="joinChat()">Rejoindre le chat</button>
@@ -151,24 +213,83 @@ button:hover { background: #ddd; }
     <div class="error" id="error"></div>
 </div>
 
-    <div class="error" id="error"></div>
+<!-- CONNEXION ADMIN -->
+<div id="adminLogin" class="login admin-screen">
+    <div class="logo">shadow admin</div>
+
+    <input id="adminCode" type="password" placeholder="Code administrateur">
+
+    <button onclick="loginAdmin()">Accéder au panneau</button>
+
+    <button onclick="closeAdmin()" style="background:#303030;color:white;">
+        Retour au chat
+    </button>
+
+    <div class="error" id="adminError"></div>
 </div>
 
+<!-- PANNEAU ADMIN -->
+<div id="adminPanel" class="admin-screen">
+    <div class="admin-content">
+        <h2>Modération Shadow</h2>
+        <p style="color:#999;">Gestion des utilisateurs et des bannissements.</p>
+
+        <div class="admin-section">
+            <h3>Bannir un utilisateur</h3>
+
+            <input id="banUsername" placeholder="Pseudo de l'utilisateur" maxlength="20">
+            <input id="banReason" placeholder="Motif du bannissement" maxlength="200">
+
+            <input id="banDuration" type="number" min="0" placeholder="Durée en minutes (0 = permanent)">
+
+            <button onclick="banUser()">Bannir l'utilisateur</button>
+            <div id="banResult"></div>
+        </div>
+
+        <div class="admin-section">
+            <h3>Débannir un utilisateur</h3>
+
+            <input id="unbanUsername" placeholder="Pseudo à débannir" maxlength="20">
+
+            <button onclick="unbanUser()">Débannir</button>
+            <div id="unbanResult"></div>
+        </div>
+
+        <div class="admin-section">
+            <h3>Utilisateurs bannis</h3>
+
+            <button onclick="loadBans()">Actualiser la liste</button>
+            <div id="banList"></div>
+        </div>
+
+        <div class="admin-section">
+            <button onclick="closeAdmin()" style="background:#303030;color:white;">
+                Retour au chat
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- CHAT -->
 <div class="app" id="app">
     <aside class="sidebar">
         <div class="logo">shadow</div>
         <div class="salon"># général</div>
+
         <button class="admin-button" onclick="openAdmin()">
-    ⚙ Modération
-</button>
+            ⚙ Modération
+        </button>
     </aside>
 
     <main class="chat">
         <div class="header"># général</div>
+
         <div class="messages" id="messages">
             <div style="color:#999">Bienvenue dans le salon général.</div>
         </div>
+
         <div class="status" id="status">Connexion...</div>
+
         <div class="input-area">
             <input id="messageInput" placeholder="Écrire un message..." autocomplete="off">
         </div>
@@ -176,12 +297,12 @@ button:hover { background: #ddd; }
 </div>
 
 <script>
-
 let username = "";
-let socket;
+let socket = "";
 
 function joinChat() {
     username = document.getElementById("pseudo").value.trim();
+
     const inviteCode = document.getElementById("inviteCode").value.trim();
     const error = document.getElementById("error");
 
@@ -198,7 +319,10 @@ function joinChat() {
     const status = document.getElementById("status");
 
     socket.onopen = () => {
-        socket.send(JSON.stringify({code: inviteCode}));
+        socket.send(JSON.stringify({
+            code: inviteCode,
+            username: username
+        }));
     };
 
     socket.onclose = () => {
@@ -214,7 +338,13 @@ function joinChat() {
 
         if (data.type === "error") {
             socket.close();
+
             error.textContent = data.message;
+
+            if (data.reason) {
+                error.textContent += " Motif : " + data.reason;
+            }
+
             return;
         }
 
@@ -249,6 +379,10 @@ document.getElementById("pseudo").addEventListener("keydown", (e) => {
     if (e.key === "Enter") joinChat();
 });
 
+document.getElementById("inviteCode").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") joinChat();
+});
+
 document.getElementById("messageInput").addEventListener("keydown", (e) => {
     const input = e.target;
 
@@ -258,10 +392,194 @@ document.getElementById("messageInput").addEventListener("keydown", (e) => {
                 username: username,
                 message: input.value.trim()
             }));
+
             input.value = "";
         }
     }
 });
+
+function openAdmin() {
+    document.getElementById("adminLogin").style.display = "flex";
+}
+
+function closeAdmin() {
+    document.getElementById("adminLogin").style.display = "none";
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("adminError").textContent = "";
+}
+
+async function loginAdmin() {
+    const code = document.getElementById("adminCode").value;
+    const error = document.getElementById("adminError");
+
+    try {
+        const response = await fetch("/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: code })
+        });
+
+        if (!response.ok) {
+            error.textContent = "Code administrateur incorrect.";
+            return;
+        }
+
+        const data = await response.json();
+        sessionStorage.setItem("adminToken", data.token);
+
+        document.getElementById("adminLogin").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        document.getElementById("adminCode").value = "";
+        error.textContent = "";
+
+        loadBans();
+
+    } catch (e) {
+        error.textContent = "Erreur de connexion au serveur.";
+    }
+}
+
+async function adminRequest(url, method, body = null) {
+    const token = sessionStorage.getItem("adminToken");
+
+    const options = {
+        method: method,
+        headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+        }
+    };
+
+    if (body !== null) {
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    if (response.status === 401) {
+        sessionStorage.removeItem("adminToken");
+        document.getElementById("adminPanel").style.display = "none";
+        document.getElementById("adminLogin").style.display = "flex";
+        document.getElementById("adminError").textContent = "Session expirée. Reconnecte-toi.";
+        throw new Error("Session administrateur expirée.");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Une erreur est survenue.");
+    }
+
+    return data;
+}
+
+async function banUser() {
+    const username = document.getElementById("banUsername").value.trim();
+    const reason = document.getElementById("banReason").value.trim();
+    const duration = Number(document.getElementById("banDuration").value || 0);
+    const result = document.getElementById("banResult");
+
+    if (!username || !reason) {
+        result.className = "error";
+        result.textContent = "Remplis le pseudo et le motif.";
+        return;
+    }
+
+    if (!Number.isInteger(duration) || duration < 0) {
+        result.className = "error";
+        result.textContent = "La durée doit être un nombre entier positif.";
+        return;
+    }
+
+    try {
+        await adminRequest("/admin/ban", "POST", {
+            username: username,
+            reason: reason,
+            duration: duration
+        });
+
+        result.className = "success";
+        result.textContent = "Utilisateur banni.";
+
+        document.getElementById("banUsername").value = "";
+        document.getElementById("banReason").value = "";
+        document.getElementById("banDuration").value = "";
+
+        loadBans();
+
+    } catch (e) {
+        result.className = "error";
+        result.textContent = e.message;
+    }
+}
+
+async function unbanUser() {
+    const username = document.getElementById("unbanUsername").value.trim();
+    const result = document.getElementById("unbanResult");
+
+    if (!username) {
+        result.className = "error";
+        result.textContent = "Entre un pseudo.";
+        return;
+    }
+
+    try {
+        const data = await adminRequest("/admin/unban", "POST", {
+            username: username
+        });
+
+        result.className = "success";
+        result.textContent = data.removed > 0
+            ? "Bannissement retiré."
+            : "Aucun bannissement trouvé pour ce pseudo.";
+
+        document.getElementById("unbanUsername").value = "";
+
+        loadBans();
+
+    } catch (e) {
+        result.className = "error";
+        result.textContent = e.message;
+    }
+}
+
+async function loadBans() {
+    const list = document.getElementById("banList");
+    list.textContent = "Chargement...";
+
+    try {
+        const data = await adminRequest("/admin/bans", "GET");
+
+        list.replaceChildren();
+
+        if (!data.bans.length) {
+            list.textContent = "Aucun utilisateur banni.";
+            return;
+        }
+
+        data.bans.forEach((ban) => {
+            const card = document.createElement("div");
+            card.className = "admin-card";
+
+            const name = document.createElement("strong");
+            name.textContent = ban.username;
+
+            const reason = document.createElement("p");
+            reason.textContent = "Motif : " + ban.reason;
+
+            const duration = document.createElement("p");
+            duration.textContent = ban.expires === null
+                ? "Durée : permanente"
+                : "Expire le : " + new Date(ban.expires * 1000).toLocaleString("fr-FR");
+
+            card.append(name, reason, duration);
+            list.appendChild(card);
+        });
+
+    } catch (e) {
+        list.textContent = e.message;
+    }
+}
 </script>
 
 </body>

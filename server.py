@@ -55,4 +55,3 @@ async def chat(websocket: WebSocket):
 
     except (WebSocketDisconnect, json.JSONDecodeError):
         clients.discard(websocket)
-
