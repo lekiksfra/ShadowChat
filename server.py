@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 app = FastAPI()
 
 clients = set()
-INVITE_CODE = os.getenv("INVITE_CODE")
+INVITE_CODE = os.getenv("INVITE_CODE").strip()
 
 @app.get("/")
 async def home():
