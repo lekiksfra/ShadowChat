@@ -8,193 +8,527 @@
 <link rel="icon" type="image/png" href="/shadow.png">
 
 <style>
-* { box-sizing: border-box; }
+:root {
+    --bg: #101010;
+    --panel: #191919;
+    --panel2: #222;
+    --border: #303030;
+    --text: #f5f5f5;
+    --muted: #929292;
+    --white: #fff;
+}
+
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
-    background: #202020;
-    color: white;
-    font-family: Arial, sans-serif;
-}
-
-.login {
     height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 18px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
 }
 
-.logo {
-    font-size: 42px;
-    font-weight: bold;
-    margin-bottom: 15px;
-}
-
-.login input, .admin-input {
-    width: 280px;
-    padding: 15px;
-    background: #303030;
-    border: 1px solid #444;
-    border-radius: 8px;
-    color: white;
-    font-size: 15px;
-    outline: none;
+button, input, textarea {
+    font: inherit;
 }
 
 button {
-    width: 280px;
-    padding: 15px;
-    background: white;
-    color: #202020;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
     cursor: pointer;
 }
 
-button:hover { background: #ddd; }
+.hidden {
+    display: none !important;
+}
 
-.error { color: #ff7777; }
-.success { color: #8bd49b; }
+/* CONNEXION */
 
-.app {
-    display: none;
+#loginScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background:
+        radial-gradient(ellipse at 50% 40%, #292929 0%, #101010 65%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 38px;
+    background: rgba(25,25,25,.95);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 25px 80px #0008;
+    animation: appear .5s ease;
+}
+
+.logo {
+    width: 54px;
+    height: 54px;
+    background: #fff;
+    color: #111;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-weight: 1000;
+    font-size: 37px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    margin: 0 0 8px;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 8px;
+}
+
+input, textarea {
+    width: 100%;
+    background: #111;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 14px;
+    outline: none;
+    transition: border .2s, background .2s;
+}
+
+input:focus, textarea:focus {
+    border-color: #aaa;
+    background: #151515;
+}
+
+.primary {
+    width: 100%;
+    padding: 13px;
+    background: white;
+    color: #111;
+    border: none;
+    border-radius: 9px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.primary:hover {
+    background: #d7d7d7;
+    transform: translateY(-1px);
+}
+
+.error {
+    color: #ff7777;
+    font-size: 13px;
+    margin-top: 13px;
+    min-height: 16px;
+}
+
+/* APPLICATION */
+
+#app {
     height: 100vh;
+    display: flex;
+    flex-direction: column;
+    animation: appear .4s ease;
+}
+
+.topbar {
+    height: 65px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 25px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.brand-icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    background: white;
+    color: #111;
+    border-radius: 7px;
+    font-size: 23px;
+    font-weight: 1000;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.small-button {
+    background: #292929;
+    color: white;
+    border: 1px solid #383838;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.small-button:hover {
+    background: #383838;
+}
+
+.main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
 }
 
 .sidebar {
-    width: 230px;
-    background: #181818;
-    padding: 25px 18px;
+    width: 235px;
+    flex-shrink: 0;
+    padding: 22px 15px;
+    background: #151515;
+    border-right: 1px solid var(--border);
 }
 
-.salon {
-    background: #303030;
-    padding: 13px;
-    border-radius: 8px;
+.section-label {
+    color: #777;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 8px 10px 15px;
+}
+
+.room {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #272727;
+    border: 1px solid #343434;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.room-symbol {
+    color: #aaa;
+    font-weight: bold;
+    font-size: 19px;
+}
+
+.user-card {
+    position: absolute;
+    bottom: 20px;
+    width: 203px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    background: #202020;
+    border-radius: 9px;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: white;
+    color: #111;
+    font-weight: 900;
+}
+
+.user-info {
+    min-width: 0;
+}
+
+.user-name {
+    font-size: 13px;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-status {
+    color: #999;
+    font-size: 11px;
+    margin-top: 3px;
 }
 
 .chat {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    min-width: 0;
 }
 
-.header {
-    padding: 22px;
-    border-bottom: 1px solid #383838;
+.chat-header {
+    height: 62px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    border-bottom: 1px solid var(--border);
 }
 
-.messages {
-    flex: 1;
-    padding: 25px;
-    overflow-y: auto;
-}
-
-.message {
-    margin-bottom: 18px;
-    overflow-wrap: anywhere;
-}
-
-.username {
-    font-weight: bold;
-    margin-bottom: 5px;
-}
-
-.message-text { color: #ddd; }
-
-.input-area { padding: 20px; }
-
-.input-area input {
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: 8px;
-    background: #303030;
-    color: white;
-    outline: none;
+.chat-header strong {
     font-size: 15px;
 }
 
-.status {
-    color: #999;
+.chat-header span {
+    color: #888;
     font-size: 12px;
-    padding: 0 20px 10px;
+    margin-left: 12px;
 }
 
-.admin-button {
-    width: 100%;
-    margin-top: 15px;
-    padding: 12px;
-    background: #252525;
-    color: white;
-    border: 1px solid #444;
-    border-radius: 8px;
+#messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    scroll-behavior: smooth;
 }
 
-.admin-button:hover { background: #383838; }
+#messages::-webkit-scrollbar {
+    width: 6px;
+}
 
-.admin-screen {
-    display: none;
+#messages::-webkit-scrollbar-thumb {
+    background: #393939;
+    border-radius: 10px;
+}
+
+.message {
+    display: flex;
+    gap: 12px;
+    animation: messageIn .25s ease;
+}
+
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #292929;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+    color: #ddd;
+}
+
+.message-content {
+    min-width: 0;
+}
+
+.message-meta {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 5px;
+}
+
+.message-author {
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.message-time {
+    color: #777;
+    font-size: 10px;
+}
+
+.message-text {
+    color: #d0d0d0;
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.system-message {
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+    padding: 10px;
+}
+
+.composer-area {
+    padding: 15px 25px 22px;
+}
+
+.composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 9px;
+    background: #1d1d1d;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    transition: border .2s;
+}
+
+.composer:focus-within {
+    border-color: #777;
+}
+
+#messageInput {
+    resize: none;
+    max-height: 130px;
+    min-height: 40px;
+    border: none;
+    background: transparent;
+    padding: 10px;
+    line-height: 1.4;
+}
+
+#messageInput:focus {
+    background: transparent;
+}
+
+.send-button {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 9px;
+    background: white;
+    color: black;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.send-button:hover {
+    background: #ccc;
+}
+
+.composer-hint {
+    color: #666;
+    font-size: 10px;
+    margin: 9px 4px 0;
+}
+
+/* ADMIN */
+
+.modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 10;
-    background: #202020;
-    padding: 30px;
-    overflow-y: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #000b;
+    backdrop-filter: blur(7px);
 }
 
-.admin-content {
-    max-width: 650px;
-    margin: 30px auto;
-}
-
-.admin-content input {
-    display: block;
+.modal {
     width: 100%;
-    margin: 12px 0;
-    padding: 14px;
-    background: #303030;
+    max-width: 460px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #1b1b1b;
+    border: 1px solid #383838;
+    border-radius: 15px;
+    padding: 25px;
+    animation: appear .2s ease;
+}
+
+.modal h2 {
+    margin: 0 0 20px;
+    font-size: 19px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.modal-actions button {
+    flex: 1;
+}
+
+.secondary {
+    padding: 12px;
+    background: #292929;
     color: white;
     border: 1px solid #444;
-    border-radius: 8px;
+    border-radius: 9px;
 }
 
-.admin-content button {
-    width: 100%;
+.ban-item {
+    padding: 13px;
+    background: #252525;
+    border: 1px solid #393939;
+    border-radius: 9px;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.ban-item p {
+    color: #aaa;
     margin: 6px 0;
 }
 
-.admin-card {
-    background: #292929;
-    border: 1px solid #404040;
-    border-radius: 9px;
-    padding: 15px;
-    margin-top: 12px;
-    overflow-wrap: anywhere;
+@keyframes appear {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.admin-card button {
-    width: auto;
-    padding: 9px 15px;
+@keyframes messageIn {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.admin-section {
-    margin-top: 30px;
-    border-top: 1px solid #444;
-    padding-top: 15px;
-}
-
-@media (max-width: 600px) {
+@media(max-width: 650px) {
     .sidebar {
-        width: 115px;
-        padding: 15px 10px;
+        display: none;
     }
 
-    .admin-screen { padding: 15px; }
+    .topbar {
+        padding: 0 14px;
+    }
+
+    #messages {
+        padding: 18px 14px;
+    }
+
+    .composer-area {
+        padding: 12px 12px 16px;
+    }
+
+    .chat-header {
+        padding: 0 15px;
+    }
+
+    .login-card {
+        padding: 27px;
+    }
 }
 </style>
 </head>
@@ -202,364 +536,439 @@ button:hover { background: #ddd; }
 <body>
 
 <!-- CONNEXION -->
-<div class="login" id="login">
-    <div class="logo">shadow</div>
+<div id="loginScreen">
+    <div class="login-card">
+        <div class="logo">S</div>
+        <h1>SHADOW</h1>
+        <div class="subtitle">Un espace privé pour discuter.</div>
 
-    <input id="pseudo" maxlength="20" placeholder="Choisis ton pseudo">
-    <input id="inviteCode" type="password" placeholder="Code d'invitation">
+        <form id="loginForm">
+            <div class="field">
+                <label for="pseudo">PSEUDO</label>
+                <input id="pseudo" maxlength="20" placeholder="Ton pseudo" required>
+            </div>
 
-    <button onclick="joinChat()">Rejoindre le chat</button>
+            <div class="field">
+                <label for="inviteCode">CODE D'INVITATION</label>
+                <input id="inviteCode" type="password" placeholder="Code d'accès" required>
+            </div>
 
-    <div class="error" id="error"></div>
+            <button class="primary" type="submit">Rejoindre Shadow</button>
+            <div class="error" id="loginError"></div>
+        </form>
+    </div>
 </div>
 
-<!-- CONNEXION ADMIN -->
-<div id="adminLogin" class="login admin-screen">
-    <div class="logo">shadow admin</div>
+<!-- APPLICATION -->
+<div id="app" class="hidden">
 
-    <input id="adminCode" type="password" placeholder="Code administrateur">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            SHADOW
+        </div>
 
-    <button onclick="loginAdmin()">Accéder au panneau</button>
+        <div class="top-actions">
+            <button class="small-button" id="adminButton">Administration</button>
+            <button class="small-button" id="logoutButton">Quitter</button>
+        </div>
+    </header>
 
-    <button onclick="closeAdmin()" style="background:#303030;color:white;">
-        Retour au chat
-    </button>
+    <div class="main">
 
-    <div class="error" id="adminError"></div>
+        <aside class="sidebar">
+            <div class="section-label">SALONS</div>
+
+            <div class="room">
+                <span class="room-symbol">#</span>
+                général
+            </div>
+
+            <div class="user-card">
+                <div class="avatar" id="sidebarAvatar">?</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebarName">Utilisateur</div>
+                    <div class="user-status" id="connectionStatus">Connexion...</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="chat">
+            <div class="chat-header">
+                <strong># général</strong>
+                <span>Discussion générale</span>
+            </div>
+
+            <div id="messages">
+                <div class="system-message">Chargement de ShadowChat...</div>
+            </div>
+
+            <div class="composer-area">
+                <form class="composer" id="messageForm">
+                    <textarea
+                        id="messageInput"
+                        rows="1"
+                        maxlength="2000"
+                        placeholder="Écrire un message..."
+                        disabled
+                    ></textarea>
+
+                    <button class="send-button" id="sendButton" type="submit" disabled>↑</button>
+                </form>
+
+                <div class="composer-hint">Entrée pour envoyer · Maj + Entrée pour aller à la ligne</div>
+            </div>
+        </main>
+
+    </div>
 </div>
 
-<!-- PANNEAU ADMIN -->
-<div id="adminPanel" class="admin-screen">
-    <div class="admin-content">
-        <h2>Modération Shadow</h2>
-        <p style="color:#999;">Gestion des utilisateurs et des bannissements.</p>
+<!-- ADMIN -->
+<div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal">
+        <h2>Administration Shadow</h2>
 
-        <div class="admin-section">
-            <h3>Bannir un utilisateur</h3>
+        <div id="adminLogin">
+            <div class="field">
+                <label>CODE ADMINISTRATEUR</label>
+                <input id="adminCode" type="password" placeholder="Code administrateur">
+            </div>
 
-            <input id="banUsername" placeholder="Pseudo de l'utilisateur" maxlength="20">
-            <input id="banReason" placeholder="Motif du bannissement" maxlength="200">
+            <div class="error" id="adminLoginError"></div>
 
-            <input id="banDuration" type="number" min="0" placeholder="Durée en minutes (0 = permanent)">
-
-            <button onclick="banUser()">Bannir l'utilisateur</button>
-            <div id="banResult"></div>
+            <div class="modal-actions">
+                <button class="secondary" id="closeAdminLogin">Fermer</button>
+                <button class="primary" id="adminLoginButton">Connexion</button>
+            </div>
         </div>
 
-        <div class="admin-section">
-            <h3>Débannir un utilisateur</h3>
+        <div id="adminPanel" class="hidden">
+            <div class="field">
+                <label>PSEUDO À BANNIR</label>
+                <input id="banUsername" maxlength="20" placeholder="Pseudo">
+            </div>
 
-            <input id="unbanUsername" placeholder="Pseudo à débannir" maxlength="20">
+            <div class="field">
+                <label>MOTIF</label>
+                <input id="banReason" maxlength="200" placeholder="Motif du bannissement">
+            </div>
 
-            <button onclick="unbanUser()">Débannir</button>
-            <div id="unbanResult"></div>
-        </div>
+            <div class="field">
+                <label>DURÉE EN MINUTES (0 = PERMANENT)</label>
+                <input id="banDuration" type="number" min="0" value="0">
+            </div>
 
-        <div class="admin-section">
-            <h3>Utilisateurs bannis</h3>
+            <button class="primary" id="banButton">Bannir ce membre</button>
+            <div class="error" id="banError"></div>
 
-            <button onclick="loadBans()">Actualiser la liste</button>
-            <div id="banList"></div>
-        </div>
+            <h3 style="margin-top:25px;font-size:14px">Bannissements actifs</h3>
+            <div id="banList">Chargement...</div>
 
-        <div class="admin-section">
-            <button onclick="closeAdmin()" style="background:#303030;color:white;">
-                Retour au chat
-            </button>
+            <div class="modal-actions">
+                <button class="secondary" id="closeAdminPanel">Fermer</button>
+                <button class="secondary" id="adminLogoutButton">Déconnexion admin</button>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- CHAT -->
-<div class="app" id="app">
-    <aside class="sidebar">
-        <div class="logo">shadow</div>
-        <div class="salon"># général</div>
-
-        <button class="admin-button" onclick="openAdmin()">
-            ⚙ Modération
-        </button>
-    </aside>
-
-    <main class="chat">
-        <div class="header"># général</div>
-
-        <div class="messages" id="messages">
-            <div style="color:#999">Bienvenue dans le salon général.</div>
-        </div>
-
-        <div class="status" id="status">Connexion...</div>
-
-        <div class="input-area">
-            <input id="messageInput" placeholder="Écrire un message..." autocomplete="off">
-        </div>
-    </main>
-</div>
-
 <script>
 let username = "";
-let socket = "";
+let socket = null;
+let adminToken = "";
+let reconnectTimer = null;
+let manuallyDisconnected = false;
 
-function joinChat() {
-    username = document.getElementById("pseudo").value.trim();
+const $ = id => document.getElementById(id);
 
-    const inviteCode = document.getElementById("inviteCode").value.trim();
-    const error = document.getElementById("error");
+function showSystemMessage(message) {
+    const element = document.createElement("div");
+    element.className = "system-message";
+    element.textContent = message;
+    $("messages").appendChild(element);
+    $("messages").scrollTop = $("messages").scrollHeight;
+}
 
-    if (!username || !inviteCode) {
-        error.textContent = "Remplis les deux champs.";
-        return;
-    }
+function formatTime(value) {
+    if (!value) return "";
 
-    error.textContent = "";
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleTimeString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function addMessage(data) {
+    const container = $("messages");
+
+    const message = document.createElement("div");
+    message.className = "message";
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = (data.username || "?").charAt(0).toUpperCase();
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const meta = document.createElement("div");
+    meta.className = "message-meta";
+
+    const author = document.createElement("span");
+    author.className = "message-author";
+    author.textContent = data.username || "Utilisateur";
+
+    const time = document.createElement("span");
+    time.className = "message-time";
+    time.textContent = formatTime(data.timestamp);
+
+    const text = document.createElement("div");
+    text.className = "message-text";
+    text.textContent = data.message || "";
+
+    meta.append(author, time);
+    content.append(meta, text);
+    message.append(avatar, content);
+    container.appendChild(message);
+
+    container.scrollTop = container.scrollHeight;
+}
+
+function setConnected(connected) {
+    $("connectionStatus").textContent = connected ? "En ligne" : "Déconnecté";
+    $("connectionStatus").style.color = connected ? "#aaa" : "#ff7777";
+    $("messageInput").disabled = !connected;
+    $("sendButton").disabled = !connected;
+}
+
+function connectChat(code) {
+    manuallyDisconnected = false;
 
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-    socket = new WebSocket(protocol + "//" + location.host + "/chat");
-
-    const status = document.getElementById("status");
+    socket = new WebSocket(`${protocol}//${location.host}/chat`);
 
     socket.onopen = () => {
         socket.send(JSON.stringify({
-            code: inviteCode,
-            username: username
+            username: username,
+            code: code
         }));
     };
 
-    socket.onclose = () => {
-        status.textContent = "Déconnecté du serveur";
-    };
+    socket.onmessage = event => {
+        let data;
 
-    socket.onerror = () => {
-        status.textContent = "Erreur de connexion";
-    };
-
-    socket.onmessage = (event) => {
-        const data = JSON.parse(event.data);
+        try {
+            data = JSON.parse(event.data);
+        } catch {
+            return;
+        }
 
         if (data.type === "error") {
-            socket.close();
-
-            error.textContent = data.message;
+            $("loginError").textContent = data.message || "Erreur de connexion.";
 
             if (data.reason) {
-                error.textContent += " Motif : " + data.reason;
+                $("loginError").textContent += " Motif : " + data.reason;
+            }
+
+            if (data.duration) {
+                $("loginError").textContent += " " + data.duration;
+            }
+
+            $("app").classList.add("hidden");
+            $("loginScreen").classList.remove("hidden");
+            return;
+        }
+
+        if (data.type === "history") {
+            $("messages").innerHTML = "";
+
+            if (!data.messages || data.messages.length === 0) {
+                showSystemMessage("Bienvenue sur ShadowChat. Aucun message pour le moment.");
+            } else {
+                data.messages.forEach(addMessage);
             }
 
             return;
         }
 
         if (data.type === "ready") {
-            document.getElementById("login").style.display = "none";
-            document.getElementById("app").style.display = "flex";
-            status.textContent = "Connecté";
+            setConnected(true);
             return;
         }
 
-        const message = document.createElement("div");
-        message.className = "message";
+        if (data.username && data.message !== undefined) {
+            addMessage(data);
+        }
+    };
 
-        const name = document.createElement("div");
-        name.className = "username";
-        name.textContent = data.username;
+    socket.onclose = () => {
+        setConnected(false);
 
-        const content = document.createElement("div");
-        content.className = "message-text";
-        content.textContent = data.message;
+        if (!manuallyDisconnected && !$("app").classList.contains("hidden")) {
+            showSystemMessage("Connexion perdue. Reconnexion dans quelques secondes...");
 
-        message.appendChild(name);
-        message.appendChild(content);
+            clearTimeout(reconnectTimer);
+            reconnectTimer = setTimeout(() => {
+                if (!manuallyDisconnected) {
+                    connectChat(code);
+                }
+            }, 4000);
+        }
+    };
 
-        const messages = document.getElementById("messages");
-        messages.appendChild(message);
-        messages.scrollTop = messages.scrollHeight;
+    socket.onerror = () => {
+        setConnected(false);
     };
 }
 
-document.getElementById("pseudo").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") joinChat();
+$("loginForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    username = $("pseudo").value.trim();
+    const code = $("inviteCode").value.trim();
+
+    if (!username || !code) return;
+
+    $("loginError").textContent = "";
+    $("loginScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+
+    $("sidebarName").textContent = username;
+    $("sidebarAvatar").textContent = username.charAt(0).toUpperCase();
+
+    $("messages").innerHTML = "";
+    showSystemMessage("Connexion à ShadowChat...");
+
+    connectChat(code);
 });
 
-document.getElementById("inviteCode").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") joinChat();
+$("messageForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const input = $("messageInput");
+    const message = input.value.trim();
+
+    if (!message || !socket || socket.readyState !== WebSocket.OPEN) {
+        return;
+    }
+
+    socket.send(JSON.stringify({ message }));
+
+    input.value = "";
+    input.style.height = "auto";
 });
 
-document.getElementById("messageInput").addEventListener("keydown", (e) => {
-    const input = e.target;
-
-    if (e.key === "Enter" && input.value.trim()) {
-        if (socket && socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify({
-                username: username,
-                message: input.value.trim()
-            }));
-
-            input.value = "";
-        }
+$("messageInput").addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        $("messageForm").requestSubmit();
     }
 });
 
-function openAdmin() {
-    document.getElementById("adminLogin").style.display = "flex";
+$("messageInput").addEventListener("input", () => {
+    const input = $("messageInput");
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 130) + "px";
+});
+
+$("logoutButton").addEventListener("click", () => {
+    manuallyDisconnected = true;
+    clearTimeout(reconnectTimer);
+
+    if (socket) socket.close();
+
+    $("app").classList.add("hidden");
+    $("loginScreen").classList.remove("hidden");
+    $("inviteCode").value = "";
+    $("loginError").textContent = "";
+    setConnected(false);
+});
+
+function adminRequest(path, body = null) {
+    const options = {
+        method: body ? "POST" : "GET",
+        headers: {
+            "Authorization": "Bearer " + adminToken
+        }
+    };
+
+    if (body) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    return fetch(path, options);
 }
 
-function closeAdmin() {
-    document.getElementById("adminLogin").style.display = "none";
-    document.getElementById("adminPanel").style.display = "none";
-    document.getElementById("adminError").textContent = "";
-}
+$("adminButton").addEventListener("click", () => {
+    $("adminModal").classList.remove("hidden");
+    $("adminLogin").classList.remove("hidden");
+    $("adminPanel").classList.add("hidden");
+});
 
-async function loginAdmin() {
-    const code = document.getElementById("adminCode").value;
-    const error = document.getElementById("adminError");
+$("closeAdminLogin").addEventListener("click", () => {
+    $("adminModal").classList.add("hidden");
+});
+
+$("closeAdminPanel").addEventListener("click", () => {
+    $("adminModal").classList.add("hidden");
+});
+
+$("adminLoginButton").addEventListener("click", async () => {
+    const code = $("adminCode").value.trim();
 
     try {
         const response = await fetch("/admin/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code: code })
+            body: JSON.stringify({ code })
         });
 
+        const data = await response.json();
+
         if (!response.ok) {
-            error.textContent = "Code administrateur incorrect.";
+            $("adminLoginError").textContent = data.detail || "Connexion refusée.";
+            return;
+        }
+
+        adminToken = data.token;
+
+        $("adminLogin").classList.add("hidden");
+        $("adminPanel").classList.remove("hidden");
+
+        await loadBans();
+
+    } catch {
+        $("adminLoginError").textContent = "Impossible de contacter le serveur.";
+    }
+});
+
+async function loadBans() {
+    try {
+        const response = await adminRequest("/admin/bans");
+
+        if (!response.ok) {
+            $("banList").textContent = "Session administrateur expirée.";
             return;
         }
 
         const data = await response.json();
-        sessionStorage.setItem("adminToken", data.token);
+        const list = $("banList");
 
-        document.getElementById("adminLogin").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-        document.getElementById("adminCode").value = "";
-        error.textContent = "";
+        list.innerHTML = "";
 
-        loadBans();
-
-    } catch (e) {
-        error.textContent = "Erreur de connexion au serveur.";
-    }
-}
-
-async function adminRequest(url, method, body = null) {
-    const token = sessionStorage.getItem("adminToken");
-
-    const options = {
-        method: method,
-        headers: {
-            "Authorization": "Bearer " + token,
-            "Content-Type": "application/json"
-        }
-    };
-
-    if (body !== null) {
-        options.body = JSON.stringify(body);
-    }
-
-    const response = await fetch(url, options);
-
-    if (response.status === 401) {
-        sessionStorage.removeItem("adminToken");
-        document.getElementById("adminPanel").style.display = "none";
-        document.getElementById("adminLogin").style.display = "flex";
-        document.getElementById("adminError").textContent = "Session expirée. Reconnecte-toi.";
-        throw new Error("Session administrateur expirée.");
-    }
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.detail || "Une erreur est survenue.");
-    }
-
-    return data;
-}
-
-async function banUser() {
-    const username = document.getElementById("banUsername").value.trim();
-    const reason = document.getElementById("banReason").value.trim();
-    const duration = Number(document.getElementById("banDuration").value || 0);
-    const result = document.getElementById("banResult");
-
-    if (!username || !reason) {
-        result.className = "error";
-        result.textContent = "Remplis le pseudo et le motif.";
-        return;
-    }
-
-    if (!Number.isInteger(duration) || duration < 0) {
-        result.className = "error";
-        result.textContent = "La durée doit être un nombre entier positif.";
-        return;
-    }
-
-    try {
-        await adminRequest("/admin/ban", "POST", {
-            username: username,
-            reason: reason,
-            duration: duration
-        });
-
-        result.className = "success";
-        result.textContent = "Utilisateur banni.";
-
-        document.getElementById("banUsername").value = "";
-        document.getElementById("banReason").value = "";
-        document.getElementById("banDuration").value = "";
-
-        loadBans();
-
-    } catch (e) {
-        result.className = "error";
-        result.textContent = e.message;
-    }
-}
-
-async function unbanUser() {
-    const username = document.getElementById("unbanUsername").value.trim();
-    const result = document.getElementById("unbanResult");
-
-    if (!username) {
-        result.className = "error";
-        result.textContent = "Entre un pseudo.";
-        return;
-    }
-
-    try {
-        const data = await adminRequest("/admin/unban", "POST", {
-            username: username
-        });
-
-        result.className = "success";
-        result.textContent = data.removed > 0
-            ? "Bannissement retiré."
-            : "Aucun bannissement trouvé pour ce pseudo.";
-
-        document.getElementById("unbanUsername").value = "";
-
-        loadBans();
-
-    } catch (e) {
-        result.className = "error";
-        result.textContent = e.message;
-    }
-}
-
-async function loadBans() {
-    const list = document.getElementById("banList");
-    list.textContent = "Chargement...";
-
-    try {
-        const data = await adminRequest("/admin/bans", "GET");
-
-        list.replaceChildren();
-
-        if (!data.bans.length) {
-            list.textContent = "Aucun utilisateur banni.";
+        if (!data.bans || data.bans.length === 0) {
+            list.textContent = "Aucun bannissement actif.";
             return;
         }
 
-        data.bans.forEach((ban) => {
-            const card = document.createElement("div");
-            card.className = "admin-card";
+        data.bans.forEach(ban => {
+            const item = document.createElement("div");
+            item.className = "ban-item";
 
             const name = document.createElement("strong");
             name.textContent = ban.username;
@@ -567,19 +976,82 @@ async function loadBans() {
             const reason = document.createElement("p");
             reason.textContent = "Motif : " + ban.reason;
 
-            const duration = document.createElement("p");
-            duration.textContent = ban.expires === null
-                ? "Durée : permanente"
-                : "Expire le : " + new Date(ban.expires * 1000).toLocaleString("fr-FR");
+            const expiry = document.createElement("p");
+            expiry.textContent = ban.expires
+                ? "Fin : " + new Date(ban.expires * 1000).toLocaleString("fr-FR")
+                : "Durée : permanente";
 
-            card.append(name, reason, duration);
-            list.appendChild(card);
+            const button = document.createElement("button");
+            button.className = "secondary";
+            button.textContent = "Débannir";
+
+            button.addEventListener("click", async () => {
+                const result = await adminRequest("/admin/unban", {
+                    username: ban.username
+                });
+
+                if (result.ok) await loadBans();
+            });
+
+            item.append(name, reason, expiry, button);
+            list.appendChild(item);
         });
 
-    } catch (e) {
-        list.textContent = e.message;
+    } catch {
+        $("banList").textContent = "Erreur de chargement.";
     }
 }
+
+$("banButton").addEventListener("click", async () => {
+    const usernameToBan = $("banUsername").value.trim();
+    const reason = $("banReason").value.trim();
+    const duration = Number($("banDuration").value);
+
+    $("banError").textContent = "";
+
+    if (!usernameToBan || !reason || !Number.isInteger(duration) || duration < 0) {
+        $("banError").textContent = "Vérifie les informations.";
+        return;
+    }
+
+    try {
+        const response = await adminRequest("/admin/ban", {
+            username: usernameToBan,
+            reason: reason,
+            duration: duration
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            $("banError").textContent = data.detail || "Erreur.";
+            return;
+        }
+
+        $("banUsername").value = "";
+        $("banReason").value = "";
+        $("banDuration").value = "0";
+
+        await loadBans();
+
+    } catch {
+        $("banError").textContent = "Impossible de contacter le serveur.";
+    }
+});
+
+$("adminLogoutButton").addEventListener("click", () => {
+    adminToken = "";
+    $("adminCode").value = "";
+    $("adminLogin").classList.remove("hidden");
+    $("adminPanel").classList.add("hidden");
+    $("adminLoginError").textContent = "";
+});
+
+$("adminModal").addEventListener("click", event => {
+    if (event.target === $("adminModal")) {
+        $("adminModal").classList.add("hidden");
+    }
+});
 </script>
 
 </body>
