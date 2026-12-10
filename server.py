@@ -19,9 +19,42 @@ DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 INVITE_CODE = (os.getenv("INVITE_CODE") or "").strip()
 ADMIN_CODE = (os.getenv("ADMIN_CODE") or "").strip()
 
-clients = set()
+MAX_MESSAGE_LENGTH = 500
+
+# WebSocket -> pseudo
+clients = {}
 admin_sessions = {}
 db_pool = None
+
+
+async def broadcast_users():
+    """Envoie la liste des membres actuellement connectés."""
+    users = sorted(set(clients.values()), key=str.casefold)
+    payload = json.dumps({"type": "users", "users": users})
+
+    disconnected = set()
+
+    for client in list(clients.keys()):
+        try:
+            await client.send_text(payload)
+        except Exception:
+            disconnected.add(client)
+
+    for client in disconnected:
+        clients.pop(client, None)
+
+    if disconnected:
+        updated_users = sorted(set(clients.values()), key=str.casefold)
+        updated_payload = json.dumps({
+            "type": "users",
+            "users": updated_users
+        })
+
+        for client in list(clients.keys()):
+            try:
+                await client.send_text(updated_payload)
+            except Exception:
+                clients.pop(client, None)
 
 
 @asynccontextmanager
@@ -253,6 +286,7 @@ async def list_bans(authorization: str = Header(default="")):
 @app.websocket("/chat")
 async def chat(websocket: WebSocket):
     await websocket.accept()
+    registered = False
 
     try:
         auth = json.loads(await websocket.receive_text())
@@ -314,7 +348,9 @@ async def chat(websocket: WebSocket):
             await websocket.close()
             return
 
-        clients.add(websocket)
+        # Enregistrement du membre connecté
+        clients[websocket] = username
+        registered = True
 
         # Récupération des 100 derniers messages
         async with db_pool.connection() as conn:
@@ -345,6 +381,9 @@ async def chat(websocket: WebSocket):
             "type": "ready"
         }))
 
+        # Mise à jour de la liste des membres
+        await broadcast_users()
+
         while True:
             raw_message = await websocket.receive_text()
 
@@ -358,7 +397,14 @@ async def chat(websocket: WebSocket):
 
             message_text = str(data.get("message", "")).strip()
 
-            if not message_text or len(message_text) > 2000:
+            if not message_text:
+                continue
+
+            if len(message_text) > MAX_MESSAGE_LENGTH:
+                await websocket.send_text(json.dumps({
+                    "type": "message_error",
+                    "message": "Un message ne peut pas dépasser 500 caractères."
+                }))
                 continue
 
             async with db_pool.connection() as conn:
@@ -379,13 +425,17 @@ async def chat(websocket: WebSocket):
 
             disconnected = set()
 
-            for client in clients.copy():
+            for client in list(clients.keys()):
                 try:
                     await client.send_text(outgoing)
                 except Exception:
                     disconnected.add(client)
 
-            clients.difference_update(disconnected)
+            for client in disconnected:
+                clients.pop(client, None)
+
+            if disconnected:
+                await broadcast_users()
 
     except (WebSocketDisconnect, json.JSONDecodeError):
         pass
@@ -394,4 +444,6 @@ async def chat(websocket: WebSocket):
         print("Erreur chat :", error)
 
     finally:
-        clients.discard(websocket)
+        if registered:
+            clients.pop(websocket, None)
+            await broadcast_users()
