@@ -497,9 +497,21 @@ input:focus, textarea:focus {
 }
 
 .composer-hint {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
     color: #666;
     font-size: 10px;
     margin: 9px 4px 0;
+}
+
+.character-count {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.character-count.limit {
+    color: #ff7777;
 }
 
 /* ADMIN */
@@ -700,10 +712,11 @@ input:focus, textarea:focus {
 
                     <button class="send-button" id="sendButton" type="submit" disabled>↑</button>
                 </form>
-
-                <div class="composer-hint">Entrée pour envoyer · Maj + Entrée pour aller à la ligne</div>
-            </div>
-        </main>
+                <div class="composer-hint">
+    <span>Entrée pour envoyer · Maj + Entrée pour aller à la ligne</span>
+    <span class="character-count" id="characterCount">0 / 500</span>
+</div>
+                </main>
 
     </div>
 </div>
@@ -765,6 +778,15 @@ let reconnectTimer = null;
 let manuallyDisconnected = false;
 
 const $ = id => document.getElementById(id);
+const MAX_MESSAGE_LENGTH = 500;
+
+function updateMessageCounter() {
+    const length = $("messageInput").value.length;
+    const counter = $("characterCount");
+
+    counter.textContent = `${length} / ${MAX_MESSAGE_LENGTH}`;
+    counter.classList.toggle("limit", length >= MAX_MESSAGE_LENGTH);
+}
 
 function showSystemMessage(message) {
     const element = document.createElement("div");
@@ -911,6 +933,11 @@ function connectChat(code) {
             return;
         }
 
+        if (data.type === "message_error") {
+    showSystemMessage(data.message || "Message refusé.");
+    return;
+}
+
         if (data.type === "history") {
             $("messages").innerHTML = "";
 
@@ -997,6 +1024,10 @@ $("messageForm").addEventListener("submit", event => {
 
     const input = $("messageInput");
     const message = input.value.trim();
+    if (message.length > MAX_MESSAGE_LENGTH) {
+    showSystemMessage("Ton message ne peut pas dépasser 500 caractères.");
+    return;
+}
 
     if (!message || !socket || socket.readyState !== WebSocket.OPEN) {
         return;
@@ -1015,7 +1046,7 @@ $("messageInput").addEventListener("keydown", event => {
     }
 });
 
-$("messageInput").addEventListener("input", () => {
+$("messageInput").addEventListener("input", () => {updateMessageCounter();
     const input = $("messageInput");
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 130) + "px";
