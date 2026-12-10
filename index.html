@@ -117,6 +117,76 @@ input:focus, textarea:focus {
     background: #151515;
 }
 
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap input {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #aaa;
+    font-size: 17px;
+}
+
+.password-toggle:hover {
+    background: #292929;
+    color: white;
+}
+
+.online-section {
+    margin-top: 28px;
+}
+
+.online-count {
+    color: #777;
+    font-size: 10px;
+    margin: -5px 10px 12px;
+}
+
+.online-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 7px;
+}
+
+.online-user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    color: #ccc;
+    font-size: 12px;
+}
+
+.online-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #67c587;
+    box-shadow: 0 0 8px #67c58755;
+}
+
+.online-user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .primary {
     width: 100%;
     padding: 13px;
@@ -550,7 +620,11 @@ input:focus, textarea:focus {
 
             <div class="field">
                 <label for="inviteCode">CODE D'INVITATION</label>
-                <input id="inviteCode" type="password" placeholder="Code d'accès" required>
+                <div class="password-wrap">
+                    <input id="inviteCode" type="password" placeholder="Code d'accès" autocomplete="off" required>
+                    <button class="password-toggle" id="toggleInviteCode" type="button"
+                        aria-label="Afficher le code" aria-pressed="false" title="Afficher le code">◉</button>
+                </div>
             </div>
 
             <button class="primary" type="submit">Rejoindre Shadow</button>
@@ -582,6 +656,17 @@ input:focus, textarea:focus {
             <div class="room">
                 <span class="room-symbol">#</span>
                 général
+            </div>
+
+            <div class="online-section">
+                <div class="section-label">MEMBRES EN LIGNE</div>
+                <div class="online-count" id="onlineCount">Connexion...</div>
+                <div class="online-list" id="onlineList">
+                    <div class="online-user">
+                        <span class="online-dot"></span>
+                        <span class="online-user-name">Chargement...</span>
+                    </div>
+                </div>
             </div>
 
             <div class="user-card">
@@ -743,6 +828,49 @@ function setConnected(connected) {
     $("connectionStatus").style.color = connected ? "#aaa" : "#ff7777";
     $("messageInput").disabled = !connected;
     $("sendButton").disabled = !connected;
+
+    if (!connected) {
+        renderOnlineUsers([]);
+    }
+}
+
+function renderOnlineUsers(users) {
+    const list = $("onlineList");
+    const count = $("onlineCount");
+    list.innerHTML = "";
+
+    const uniqueUsers = [...new Set(
+        (Array.isArray(users) ? users : [])
+            .filter(name => typeof name === "string" && name.trim())
+            .map(name => name.trim())
+    )].sort((a, b) => a.localeCompare(b, "fr"));
+
+    count.textContent = uniqueUsers.length +
+        (uniqueUsers.length > 1 ? " membres connectés" : " membre connecté");
+
+    if (uniqueUsers.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "online-user-name";
+        empty.style.color = "#777";
+        empty.textContent = "Personne en ligne";
+        list.appendChild(empty);
+        return;
+    }
+
+    uniqueUsers.forEach(name => {
+        const item = document.createElement("div");
+        item.className = "online-user";
+
+        const dot = document.createElement("span");
+        dot.className = "online-dot";
+
+        const label = document.createElement("span");
+        label.className = "online-user-name";
+        label.textContent = name;
+
+        item.append(dot, label);
+        list.appendChild(item);
+    });
 }
 
 function connectChat(code) {
@@ -800,6 +928,11 @@ function connectChat(code) {
             return;
         }
 
+        if (data.type === "users") {
+            renderOnlineUsers(data.users);
+            return;
+        }
+
         if (data.username && data.message !== undefined) {
             addMessage(data);
         }
@@ -824,6 +957,19 @@ function connectChat(code) {
         setConnected(false);
     };
 }
+
+$("toggleInviteCode").addEventListener("click", () => {
+    const input = $("inviteCode");
+    const button = $("toggleInviteCode");
+    const visible = input.type === "password";
+
+    input.type = visible ? "text" : "password";
+    button.textContent = visible ? "◎" : "◉";
+    button.setAttribute("aria-label", visible ? "Masquer le code" : "Afficher le code");
+    button.setAttribute("title", visible ? "Masquer le code" : "Afficher le code");
+    button.setAttribute("aria-pressed", String(visible));
+    input.focus();
+});
 
 $("loginForm").addEventListener("submit", event => {
     event.preventDefault();
